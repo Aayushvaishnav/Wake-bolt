@@ -1,0 +1,23 @@
+# Gradle
+.gradle/
+build/
+app/build/
+
+# Local config
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+captures/
+.navigation/
+.cxx/
+
+# OS / WSL artifacts
+.DS_Store
+Thumbs.db
+*:Zone.Identifier
+
+# Python cache
+__pycache__/
+*.pyc

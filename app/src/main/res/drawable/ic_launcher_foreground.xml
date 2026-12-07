@@ -1,0 +1,45 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Left & Right alarm bells -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M31.5,32.5 C26.8,36.2 26.2,43.0 30.0,47.6 L45.2,34.8 C41.4,30.2 36.2,28.8 31.5,32.5 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M76.5,32.5 C81.2,36.2 81.8,43.0 78.0,47.6 L62.8,34.8 C66.6,30.2 71.8,28.8 76.5,32.5 Z" />
+    <!-- Bell connector stems & top knobs -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M38.5,37 L42.5,41 L40,43.5 L36,39.5 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M69.5,37 L65.5,41 L68,43.5 L72,39.5 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M33.5,30.5 m-2.2,0 a2.2,2.2 0 1,1 4.4,0 a2.2,2.2 0 1,1 -4.4,0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M74.5,30.5 m-2.2,0 a2.2,2.2 0 1,1 4.4,0 a2.2,2.2 0 1,1 -4.4,0" />
+    <!-- Feet -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M38.5,73.5 L35.2,80.0 C34.5,81.4 35.4,83.0 37.0,83.0 C38.0,83.0 38.9,82.4 39.4,81.5 L42.6,75.2 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M69.5,73.5 L72.8,80.0 C73.5,81.4 72.6,83.0 71.0,83.0 C70.0,83.0 69.1,82.4 68.6,81.5 L65.4,75.2 Z" />
+    <!-- Outer white clock ring -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,34 A22,22 0 1,0 54,78 A22,22 0 1,0 54,34 Z" />
+    <!-- Inner dark navy face -->
+    <path
+        android:fillColor="#11223A"
+        android:pathData="M54,39.5 A16.5,16.5 0 1,0 54,72.5 A16.5,16.5 0 1,0 54,39.5 Z" />
+    <!-- Cyan-mint lightning bolt -->
+    <path
+        android:fillColor="#00E6AE"
+        android:pathData="M57.2,44.2 L46.6,57.4 L53.4,57.4 L50.8,67.8 L61.4,54.6 L54.6,54.6 Z" />
+</vector>
