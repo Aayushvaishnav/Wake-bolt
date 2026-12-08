@@ -69,6 +69,10 @@ class SoundPreviewPlayer @Inject constructor(
                         }
                     }
                 }
+
+                override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                    stop()
+                }
             })
             setMediaItem(MediaItem.fromUri(uri))
             prepare()

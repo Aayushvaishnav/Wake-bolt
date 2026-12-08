@@ -98,9 +98,9 @@ fun CreateEditAlarmSheet(
             else -> initialAlarm.hour24
         }
     }
-    var hour12 by remember { mutableStateOf(initialHour12) }
-    var minute by remember { mutableStateOf(initialAlarm.minute) }
-    var isPm by remember { mutableStateOf(initialAlarm.hour24 >= 12) }
+    var hour12 by remember(initialAlarm) { mutableStateOf(initialHour12) }
+    var minute by remember(initialAlarm) { mutableStateOf(initialAlarm.minute) }
+    var isPm by remember(initialAlarm) { mutableStateOf(initialAlarm.hour24 >= 12) }
 
     fun toHour24(h12: Int, pm: Boolean): Int = when {
         pm && h12 == 12 -> 12

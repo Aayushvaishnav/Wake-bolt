@@ -41,10 +41,12 @@ class AlarmAudioEngine(
     private var targetStreamVolume: Int = 0
     private var currentFadeVolume: Float = 1.0f
     private var isDucked: Boolean = false
+    private var usedFallback: Boolean = false
 
     @OptIn(UnstableApi::class)
     fun start(alarm: Alarm) {
         stop()
+        usedFallback = false
 
         // 1. Configure STREAM_ALARM volume & request transient audio focus
         val maxVol = audioManager.getStreamMaxVolume(AudioManager.STREAM_ALARM)
@@ -94,6 +96,8 @@ class AlarmAudioEngine(
                 }
 
                 override fun onPlayerError(error: PlaybackException) {
+                    if (usedFallback) return
+                    usedFallback = true
                     // Immediate fallback to bundled emergency alarm if custom audio fails mid-stream
                     val fallbackUri = BuiltInSoundCatalog.rawResourceUri(
                         context,

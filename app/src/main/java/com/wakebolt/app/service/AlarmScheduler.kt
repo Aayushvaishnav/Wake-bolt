@@ -19,8 +19,8 @@ class AlarmScheduler @Inject constructor(
     private val alarmManager: AlarmManager
 ) {
 
-    fun schedule(alarm: Alarm): Long? {
-        val triggerAtMillis = AlarmScheduleCalculator.nextTriggerMillis(alarm)
+    fun schedule(alarm: Alarm, nowMillis: Long = System.currentTimeMillis()): Long? {
+        val triggerAtMillis = AlarmScheduleCalculator.nextTriggerMillis(alarm, nowMillis = nowMillis)
         if (triggerAtMillis == null) {
             cancel(alarm.id)
             return null

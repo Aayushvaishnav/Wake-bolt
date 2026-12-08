@@ -22,6 +22,7 @@ import android.os.VibratorManager
 import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
 import com.wakebolt.app.R
 import com.wakebolt.app.data.repository.AlarmRepository
 import com.wakebolt.app.domain.model.Alarm
@@ -60,6 +61,7 @@ class AlarmRingService : Service() {
     private var volumeObserver: ContentObserver? = null
     private var activeAlarm: Alarm? = null
     private var activeIsTest: Boolean = false
+    private var isStoppingSession: Boolean = false
 
     override fun onCreate() {
         super.onCreate()
@@ -91,6 +93,7 @@ class AlarmRingService : Service() {
     }
 
     private fun startRinging(alarmId: Long, isTest: Boolean) {
+        isStoppingSession = false
         soundPreviewPlayer.stop()
         acquireServiceWakeLock()
 
@@ -156,8 +159,11 @@ class AlarmRingService : Service() {
     }
 
     private fun handleDismiss() {
+        if (isStoppingSession) return
+        isStoppingSession = true
         val alarm = activeAlarm
         val isTest = activeIsTest
+        activeAlarm = null
         cleanupMediaAndLocks()
         activeAlarmStateHolder.clearSession()
 
@@ -171,8 +177,11 @@ class AlarmRingService : Service() {
     }
 
     private fun handleSnooze() {
+        if (isStoppingSession) return
+        isStoppingSession = true
         val alarm = activeAlarm
         val isTest = activeIsTest
+        activeAlarm = null
         cleanupMediaAndLocks()
         activeAlarmStateHolder.clearSession()
 
@@ -348,14 +357,14 @@ class AlarmRingService : Service() {
                 putExtra(AlarmReceiver.EXTRA_ALARM_ID, alarmId)
                 putExtra(AlarmReceiver.EXTRA_IS_TEST, true)
             }
-            context.startForegroundService(intent)
+            ContextCompat.startForegroundService(context, intent)
         }
 
         fun sendServiceAction(context: Context, action: String) {
             val intent = Intent(context, AlarmRingService::class.java).apply {
                 this.action = action
             }
-            context.startService(intent)
+            runCatching { context.startService(intent) }
         }
     }
 }

@@ -110,6 +110,11 @@ class AlarmRingActivity : ComponentActivity() {
                         sawRinging = true
                     } else if (sawRinging) {
                         finish()
+                    } else {
+                        delay(2_000L)
+                        if (!activeAlarmStateHolder.state.value.isRinging) {
+                            finish()
+                        }
                     }
                 }
 
@@ -204,7 +209,10 @@ private fun AlarmRingScreen(
             .systemBarsPadding()
             .padding(horizontal = 20.dp, vertical = 20.dp)
     ) {
-        if (isMath) {
+        if (!session.isRinging || alarm == null) {
+            // Brief dark wait state while AlarmRingService finishes loading the alarm from Room.
+            Box(modifier = Modifier.fillMaxSize())
+        } else if (isMath) {
             MathMissionRingContent(
                 clockText = "$clockText $periodText",
                 session = session,
@@ -430,12 +438,12 @@ private fun MathMissionRingContent(
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
 
-    var input by remember(session.currentProblemIndex) { mutableStateOf("") }
-    val shakeOffset = remember { Animatable(0f) }
-    var isErrorState by remember { mutableStateOf(false) }
-
     val alarm = session.alarm
     val problem = session.currentProblem
+
+    var input by remember(alarm?.id, session.problems, session.currentProblemIndex) { mutableStateOf("") }
+    val shakeOffset = remember { Animatable(0f) }
+    var isErrorState by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier.fillMaxSize(),

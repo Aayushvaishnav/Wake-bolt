@@ -1,0 +1,111 @@
+name: Release Android APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag name (e.g. v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Run unit tests
+        run: ./gradlew test
+
+      - name: Prepare signing keystore
+        id: keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          KEYSTORE_PATH="${{ runner.temp }}/wakebolt-release.jks"
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 --decode > "$KEYSTORE_PATH"
+            echo "store_file=$KEYSTORE_PATH" >> "$GITHUB_OUTPUT"
+            echo "store_password=$KEYSTORE_PASS" >> "$GITHUB_OUTPUT"
+            echo "key_alias=$KEY_ALIAS" >> "$GITHUB_OUTPUT"
+            echo "key_password=$KEY_PASS" >> "$GITHUB_OUTPUT"
+          else
+            PASS="wakebolt-preview-release"
+            keytool -genkeypair -noprompt \
+              -keystore "$KEYSTORE_PATH" \
+              -storepass "$PASS" \
+              -keypass "$PASS" \
+              -alias wakebolt \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Wake Bolt,O=Wake Bolt,C=US"
+            echo "store_file=$KEYSTORE_PATH" >> "$GITHUB_OUTPUT"
+            echo "store_password=$PASS" >> "$GITHUB_OUTPUT"
+            echo "key_alias=wakebolt" >> "$GITHUB_OUTPUT"
+            echo "key_password=$PASS" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build signed release APK
+        run: |
+          ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file="${{ steps.keystore.outputs.store_file }}" \
+            -Pandroid.injected.signing.store.password="${{ steps.keystore.outputs.store_password }}" \
+            -Pandroid.injected.signing.key.alias="${{ steps.keystore.outputs.key_alias }}" \
+            -Pandroid.injected.signing.key.password="${{ steps.keystore.outputs.key_password }}"
+
+      - name: Prepare release asset
+        id: release_meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG_NAME="${{ inputs.tag }}"
+          else
+            TAG_NAME="${GITHUB_REF_NAME}"
+          fi
+          APK_NAME="WakeBolt-${TAG_NAME}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$APK_NAME"
+          echo "tag_name=$TAG_NAME" >> "$GITHUB_OUTPUT"
+          echo "apk_name=$APK_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG_NAME="${{ steps.release_meta.outputs.tag_name }}"
+          APK_NAME="${{ steps.release_meta.outputs.apk_name }}"
+          cat > release_notes.md <<EOF
+          Initial Android release of **Wake Bolt** ($TAG_NAME).
+
+          ### Features
+          - **Reliable Alarms**: \`setAlarmClock()\` scheduling, Direct Boot awareness, reboot & timezone rescheduling
+          - **Math Wake-Up Missions**: Easy, Normal, Hard, and Extreme tiers (1–10 problems) with optional 8s keypress audio ducking
+          - **Loud Audio Engine**: 11 built-in loud alarm tracks + local \`My Music\` import, Media3 playback over \`USAGE_ALARM\`, \`LoudnessEnhancer\` + limiter, and Volume Lock
+          - **Reliability Checklist**: In-app permission & OEM battery optimization checks
+
+          ### Install on Android
+          Download \`$APK_NAME\` on your Android phone (Android 8.0+ / API 26+) and open it to install. After opening, grant the checklist permissions (Notifications, Exact Alarms, Lock Screen Display, and Unrestricted Battery) for reliable Doze wake-up.
+          EOF
+          sed -i 's/^          //' release_notes.md
+          gh release create "$TAG_NAME" "$APK_NAME" \
+            --title "Wake Bolt $TAG_NAME" \
+            --notes-file release_notes.md

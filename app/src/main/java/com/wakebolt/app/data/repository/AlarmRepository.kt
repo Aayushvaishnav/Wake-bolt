@@ -95,7 +95,8 @@ class AlarmRepository @Inject constructor(
             alarmScheduler.cancel(alarmId)
         } else if (alarm.isEnabled) {
             val refreshed = alarm.copy(currentSnoozeCount = 0, snoozeUntilEpochMillis = null)
-            alarmScheduler.schedule(refreshed)
+            // Advance search window by 60s so sub-second early alarm delivery cannot re-trigger immediately.
+            alarmScheduler.schedule(refreshed, nowMillis = System.currentTimeMillis() + 60_000L)
         }
     }
 

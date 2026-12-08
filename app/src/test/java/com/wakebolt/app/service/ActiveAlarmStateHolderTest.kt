@@ -39,4 +39,35 @@ class ActiveAlarmStateHolderTest {
         holder.clearSession()
         assertFalse(holder.state.value.isRinging)
     }
+
+    @Test
+    fun `snooze limits and non-numeric math answers behave properly`() {
+        val holder = ActiveAlarmStateHolder()
+        val limitedSnoozeAlarm = Alarm(
+            id = 2L,
+            missionType = MissionType.MATH,
+            mathDifficulty = MathDifficulty.NORMAL,
+            mathProblemCount = 1,
+            snoozeDurationMinutes = 10,
+            maxSnoozeCount = 2,
+            currentSnoozeCount = 2
+        )
+        holder.startSession(limitedSnoozeAlarm, isTestAlarm = false)
+        assertFalse(holder.state.value.canSnooze)
+        assertEquals(0, holder.state.value.remainingSnoozes)
+        assertEquals(ActiveAlarmStateHolder.AnswerOutcome.WRONG, holder.submitMathAnswer("abc"))
+
+        val unlimitedSnoozeAlarm = limitedSnoozeAlarm.copy(
+            missionType = MissionType.NONE,
+            maxSnoozeCount = -1,
+            currentSnoozeCount = 9
+        )
+        holder.startSession(unlimitedSnoozeAlarm, isTestAlarm = false)
+        assertFalse(holder.state.value.isMathMissionActive)
+        assertTrue(holder.state.value.canSnooze)
+        assertEquals(null, holder.state.value.remainingSnoozes)
+
+        holder.setDucked(true)
+        assertTrue(holder.state.value.isDuckedForTyping)
+    }
 }
